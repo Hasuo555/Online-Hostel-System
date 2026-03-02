@@ -26,7 +26,6 @@ include('../includes/header.php');
                 <i class="fas fa-user-graduate"></i>
             </div>
             <h5 class="fw-bold"><?= htmlspecialchars($_SESSION['auth_user']['name']) ?></h5>
-            <p class="student-id mb-0">Student ID: #<?= $student_id ?></p>
         </div>
         
         <div class="uni-sidebar-nav list-group">

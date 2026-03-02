@@ -8,18 +8,85 @@ if(!isset($_SESSION['auth_user']) || $_SESSION['auth_user']['role'] !== 'admin')
     exit();
 }
 
-// Handle Delete Action
+// Handle Delete Action with Room Management
 if(isset($_POST['delete_student'])) {
-    $id = $_POST['student_id'];
-    $stmt = $conn->prepare("DELETE FROM student WHERE student_id = ?");
+    $student_id = $_POST['student_id'];
     
-    if($stmt->execute([$id])) {
-        $_SESSION['status'] = "Student record deleted successfully.";
+    try {
+        // Start transaction for data integrity
+        $conn->beginTransaction();
+        
+        // 1. Get student's current room assignment before deletion
+        $stmt = $conn->prepare("SELECT room_id, name FROM student WHERE student_id = ?");
+        $stmt->execute([$student_id]);
+        $student = $stmt->fetch();
+        
+        if(!$student) {
+            throw new Exception("Student not found.");
+        }
+        
+        $room_id = $student['room_id'];
+        $student_name = $student['name'];
+        
+        // 2. If student has a room assigned, update the room
+        if($room_id) {
+            // Update room: increase available beds
+            $update_room = $conn->prepare("UPDATE room SET available_beds = available_beds + 1 WHERE room_id = ?");
+            $update_room->execute([$room_id]);
+            
+            // Verify room update
+            if($update_room->rowCount() == 0) {
+                throw new Exception("Failed to update room availability.");
+            }
+            
+            // Check if room becomes fully available
+            $check_room = $conn->prepare("SELECT capacity, available_beds FROM room WHERE room_id = ?");
+            $check_room->execute([$room_id]);
+            $room_info = $check_room->fetch();
+            
+            if($room_info && $room_info['available_beds'] >= $room_info['capacity']) {
+                // Room is now fully available - you could add status field if needed
+                // For now, we just update the available beds count
+            }
+        }
+        
+        // 3. Delete any hostel applications for this student
+        $delete_applications = $conn->prepare("DELETE FROM hostel_form WHERE student_id = ?");
+        $delete_applications->execute([$student_id]);
+        
+        // 4. Delete the student record
+        $delete_student = $conn->prepare("DELETE FROM student WHERE student_id = ?");
+        $delete_student->execute([$student_id]);
+        
+        if($delete_student->rowCount() == 0) {
+            throw new Exception("Failed to delete student record.");
+        }
+        
+        // Commit transaction
+        $conn->commit();
+        
+        // Success message with details
+        $message = "Student '$student_name' deleted successfully.";
+        if($room_id) {
+            $message .= " Room has been vacated and is now available.";
+        }
+        
+        $_SESSION['status'] = $message;
         $_SESSION['status_code'] = "success";
-    } else {
-        $_SESSION['status'] = "Failed to delete student.";
+        
+    } catch(PDOException $e) {
+        // Rollback transaction on error
+        $conn->rollback();
+        $_SESSION['status'] = "Database error: " . $e->getMessage();
+        $_SESSION['status_code'] = "error";
+        
+    } catch(Exception $e) {
+        // Rollback transaction on error
+        $conn->rollback();
+        $_SESSION['status'] = $e->getMessage();
         $_SESSION['status_code'] = "error";
     }
+    
     header("Location: students.php");
     exit();
 }

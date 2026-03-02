@@ -80,7 +80,7 @@ include('../includes/header.php');
                                 <i class="fas fa-exclamation-circle mt-1 me-2"></i>
                                 <div>
                                     <strong>Application Declined</strong>
-                                    <p class="mb-0 small mt-1">We regret to inform you that your hostel application has been declined. Please contact the administration office for more details.</p>
+                                    <p class="mb-0 small mt-1">We regret to inform you that your hostel application has been declined. Please contact the administration for more details.</p>
                                 </div>
                             </div>
                         </div>

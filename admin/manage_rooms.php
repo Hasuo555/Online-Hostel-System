@@ -10,15 +10,47 @@ if(!isset($_SESSION['auth_user']) || $_SESSION['auth_user']['role'] !== 'admin')
 // Handle Delete Action
 if(isset($_POST['delete_room'])) {
     $room_id = $_POST['room_id'];
-    $stmt = $conn->prepare("DELETE FROM room WHERE room_id = ?");
 
-    if($stmt->execute([$room_id])) {
-        $_SESSION['status'] = "Room deleted successfully!";
+
+    try {
+        $conn->beginTransaction();
+
+        // 1. Find all students assigned to this room
+        $find_students = $conn->prepare("SELECT student_id FROM student WHERE room_id = ?");
+        $find_students->execute([$room_id]);
+        $affected_students = $find_students->fetchAll(PDO::FETCH_COLUMN);
+
+        // 2. Clear room assignment for affected students
+        $clear_room = $conn->prepare("UPDATE student SET room_id = NULL WHERE room_id = ?");
+        $clear_room->execute([$room_id]);
+
+        // 3. Delete hostel applications for affected students so they must reapply
+        if(!empty($affected_students)) {
+            $placeholders = implode(',', array_fill(0, count($affected_students), '?'));
+            $delete_apps = $conn->prepare("DELETE FROM hostel_form WHERE student_id IN ($placeholders)");
+            $delete_apps->execute($affected_students);
+        }
+
+        // 4. Delete the room
+        $delete_room = $conn->prepare("DELETE FROM room WHERE room_id = ?");
+        $delete_room->execute([$room_id]);
+
+        $conn->commit();
+
+        $count = count($affected_students);
+        $msg = "Room deleted successfully!";
+        if($count > 0) {
+            $msg .= " $count student(s) have been unassigned and must reapply.";
+        }
+        $_SESSION['status'] = $msg;
         $_SESSION['status_code'] = "success";
-    } else {
-        $_SESSION['status'] = "Room deletion failed!";
+
+    } catch(Exception $e) {
+        $conn->rollBack();
+        $_SESSION['status'] = "Room deletion failed: " . $e->getMessage();
         $_SESSION['status_code'] = "error";
     }
+
     header("Location: manage_rooms.php");
     exit();
 }

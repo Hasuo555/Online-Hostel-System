@@ -31,12 +31,13 @@ if(isset($_POST['add_room_btn'])) {
         exit();
     }
 
-    // 3. Validation: Check if this room already exists on this floor
-    $check_stmt = $conn->prepare("SELECT room_id FROM room WHERE room_number = ? AND floor = ?");
-    $check_stmt->execute([$room_number, $floor]);
+    // 3. Validation: Check if this room number already exists
+    $check_stmt = $conn->prepare("SELECT room_id FROM room WHERE room_number = ?");
+    $check_stmt->execute([$room_number]);
 
     if($check_stmt->rowCount() > 0) {
-        $_SESSION['status'] = "Room $room_number already exists on Floor $floor!";
+        $_SESSION['status'] = "Room $room_number already exists!";
+
         $_SESSION['status_code'] = "error";
     } else {
         try {

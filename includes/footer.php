@@ -7,9 +7,9 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2 mb-2 mb-md-0">
                 <img src="/Online%20Hostel%20Management%20System/assets/images/uit_logo.png" alt="UIT" class="footer-logo">
-                <span class="footer-brand">University Hostel Management System</span>
+                <span class="footer-brand">Online Hostel Management System</span>
             </div>
-            <p class="mb-0">&copy; <?php echo date('Y'); ?> All rights reserved. | Group 8</p>
+            <p class="mb-0">&copy; <?php echo date('Y'); ?> All rights reserved.</p>
         </div>
     </div>
 </footer>

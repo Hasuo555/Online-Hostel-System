@@ -11,34 +11,44 @@ if(isset($_POST['register_btn'])) {
     $errors = [];
 
     // 1. Name Validation
-    // Only letters and spaces, max 5 words
+    // Only letters and spaces, at least 2 words (first name and last name)
     if(empty($name)) {
         $errors[] = "Name is required.";
     } elseif(!preg_match("/^[a-zA-Z ]*$/", $name)) {
         $errors[] = "Name must only contain letters and spaces.";
-    } elseif(str_word_count($name) > 5) {
-        $errors[] = "Name cannot exceed 5 words.";
+    } elseif(str_word_count($name) < 2) {
+        $errors[] = "Please enter your full name (at least two words).";
     }
 
     // 2. Email Validation
-    // Must end with @gmail.com, must be lowercase
+    // Must end with @uit.edu.mm (UIT students only, admin cannot register)
+    $admin_email = 'admin@uit.edu.mm'; // Admin email (cannot register)
     if(empty($email)) {
         $errors[] = "Email is required.";
     } elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "Invalid email format.";
-    } elseif(!str_ends_with($email, '@gmail.com')) {
-        $errors[] = "Only @gmail.com addresses are allowed.";
-    } elseif(preg_match('/[A-Z]/', $email)) {
-        $errors[] = "Email must be in lowercase (no capital letters).";
+    } elseif($email !== strtolower($email)) {
+        $errors[] = "Email must be in lowercase only.";
+    } elseif(strtolower($email) === strtolower($admin_email)) {
+        $errors[] = "Admin cannot register. Please use the login page with your admin credentials.";
+    } elseif(!str_ends_with(strtolower($email), '@uit.edu.mm')) {
+        $errors[] = "Only UIT students (@uit.edu.mm) are allowed to register.";
     }
 
     // 3. Password Validation
-    // At least 8 characters
+    // At least 8 characters, special characters allowed and encouraged
     if(empty($password)) {
         $errors[] = "Password is required.";
     } elseif(strlen($password) < 8) {
         $errors[] = "Password must be at least 8 characters long.";
+    } elseif(!preg_match('/[A-Z]/', $password)) {
+        $errors[] = "Password must contain at least one uppercase letter.";
+    } elseif(!preg_match('/[a-z]/', $password)) {
+        $errors[] = "Password must contain at least one lowercase letter.";
+    } elseif(!preg_match('/[0-9]/', $password)) {
+        $errors[] = "Password must contain at least one number.";
     }
+    // Note: Special characters are allowed and encouraged but not required
 
     if(empty($errors)) {
         $check_mail = $conn->prepare("SELECT email FROM student WHERE email = ?");
@@ -90,25 +100,25 @@ include('includes/header.php');
                     <input type="text" name="name" class="form-control" placeholder="Enter your full name" 
                            pattern="^[a-zA-Z ]+$" title="Only letters and spaces allowed." required>
                 </div>
-                <div class="form-text small text-muted">Maximum 5 words.</div>
+                <div class="form-text small text-muted">Please enter your full name (at least two words).</div>
             </div>
             <div class="mb-3">
                 <label class="uni-form-label">Email Address</label>
                 <div class="input-group uni-input-group">
                     <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                    <input type="email" name="email" class="form-control" placeholder="name@gmail.com" 
-                           pattern="[a-z0-9._%+-]+@gmail\.com" title="Must be a lowercase @gmail.com address" required>
+                    <input type="email" name="email" class="form-control" placeholder="yourname@uit.edu.mm" 
+                           pattern="^[a-z0-9._%+-]+@uit\.edu\.mm$" title="Must be a valid UIT email in lowercase (@uit.edu.mm)" required>
                 </div>
-                <div class="form-text small text-muted">Must be a valid @gmail.com address.</div>
+                <div class="form-text small text-muted">Please use your UIT email (example: yourname@uit.edu.mm).</div>
             </div>
             <div class="mb-4">
                 <label class="uni-form-label">Password</label>
                 <div class="input-group uni-input-group">
                     <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                    <input type="password" name="password" class="form-control" placeholder="Create a strong password" 
+                    <input type="password" name="password" class="form-control" placeholder="Create a password" 
                            minlength="8" required>
                 </div>
-                <div class="form-text small text-muted">Must be at least 8 characters long.</div>
+                <div class="form-text small text-muted">Must be at least 8 characters with uppercase, lowercase, and numbers.</div>
             </div>
             <button type="submit" name="register_btn" class="btn btn-uni-primary w-100 py-2">
                 Create Account <i class="fas fa-arrow-right ms-2"></i>

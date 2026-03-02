@@ -67,7 +67,9 @@ include('../includes/header.php');
                                     <span class="small text-muted">—</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="small" style="color: var(--text-secondary);"><?= $row['applyDate'] ?></td>
+
+                            <td class="small" style="color: var(--text-secondary);"><?= date('d/m/Y', strtotime($row['applyDate'])) ?></td>
+
                             <td>
                                 <?php if($row['status'] == 'Pending'): ?>
                                     <span class="badge-uni-pending"><i class="fas fa-clock me-1"></i> Pending</span>

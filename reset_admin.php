@@ -7,7 +7,7 @@ echo "<h3>Admin Password Reset Tool</h3>";
 // 1. The email we are fixing
 $email = 'admin@hostel.com';
 // 2. The password we want to set
-$new_password = 'admin123';
+$new_password = 'Admin123';
 
 // 3. Generate a fresh, valid hash
 $new_hash = password_hash($new_password, PASSWORD_DEFAULT);
@@ -25,7 +25,7 @@ try {
     } else {
         // Create the admin if they don't exist
         $insert = $conn->prepare("INSERT INTO admin (name, email, password) VALUES (?, ?, ?)");
-        $insert->execute(['Main Admin', $email, $new_hash]);
+        $insert->execute(['Admin', $email, $new_hash]);
         echo "<p style='color:green'>✅ Success! Created new admin <b>$email</b> with password: <b>$new_password</b></p>";
     }
     

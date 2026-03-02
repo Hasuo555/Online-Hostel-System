@@ -19,7 +19,6 @@ include('../includes/header.php');
     <!-- Page Header -->
     <div class="page-header">
         <h4><i class="fas fa-th-large"></i> Admin Dashboard</h4>
-        <span class="badge-uni-navy"><i class="fas fa-shield-alt me-1"></i> Administrator</span>
     </div>
 
     <!-- Stat Cards -->
@@ -102,7 +101,11 @@ include('../includes/header.php');
                         <i class="fas fa-door-open"></i>
                     </div>
                     <h5>Room Management</h5>
+<<<<<<< HEAD
                     <p>Add rooms or edit bed availability</p>
+=======
+                    <p>Add rooms or delete rooms</p>
+>>>>>>> bd538bd (Presentation State)
                 </div>
             </a>
         </div>
